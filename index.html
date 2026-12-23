@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f5f9ff">
+<title>LumiAI</title>
+<script src="https://js.puter.com/v2/"></script>
+<style>
+:root{color-scheme:light;--blue:#4b8df7;--deep:#2868dc;--ink:#1c3558;--muted:#8294ae;--line:#e6efff}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+body{min-height:100dvh;background:radial-gradient(ellipse at 12% 5%,#dcecff 0,transparent 36%),radial-gradient(ellipse at 95% 65%,#e3eaff 0,transparent 34%),linear-gradient(155deg,#fbfdff,#f0f6ff);overflow:hidden}
+button,textarea{font:inherit}
+.app{width:min(100%,820px);height:100dvh;margin:auto;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 15px calc(10px + env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;gap:11px;padding:5px 2px 13px;flex-shrink:0}
+.logo{width:43px;height:43px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:21px;font-weight:800;background:linear-gradient(145deg,#91caff,#3678ed);box-shadow:0 7px 20px #478cf044,inset 0 1px 2px #ffffffc9}
+.brand{font-weight:780;font-size:18px;letter-spacing:.1px}.tagline{font-size:11px;color:var(--muted);margin-top:2px}
+.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.status{font-size:10px;color:#4b82c7;background:#ffffffb8;border:1px solid #dceaff;border-radius:99px;padding:7px 10px;white-space:nowrap}
+.iconbtn{width:36px;height:36px;border:1px solid #e2ecfb;border-radius:13px;background:#ffffffa8;color:#6684aa;box-shadow:0 3px 10px #4a78ad0c;font-size:17px}
+.hero{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 8px 22px;transition:opacity .25s,transform .25s}
+.orb-wrap{width:116px;height:116px;display:grid;place-items:center;margin-bottom:23px;position:relative}
+.orb-wrap:before,.orb-wrap:after{content:"";position:absolute;border:1px solid #a9d0ff70;border-radius:50%;inset:0;animation:ring 4s ease-in-out infinite}
+.orb-wrap:after{inset:9px;animation-delay:-2s}
+.orb{width:88px;height:88px;border-radius:31px;position:relative;background:radial-gradient(circle at 30% 23%,#fff 0 5%,#d8efff 12%,#8bc5ff 35%,#4b8bf4 69%,#315fce 100%);box-shadow:0 0 0 8px #ffffffa8,0 14px 34px #498cf04a,inset 0 2px 8px #fff;animation:float 4.5s ease-in-out infinite}
+.orb:before{content:"";position:absolute;width:23px;height:13px;border-radius:50%;background:#fff9;filter:blur(2px);top:17px;left:19px;transform:rotate(-35deg)}
+@keyframes ring{0%,100%{transform:scale(.94);opacity:.55}50%{transform:scale(1.08);opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+.hero h1{font-size:25px;letter-spacing:-.5px;margin:0 0 9px;font-weight:780}
+.hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:23px;max-width:440px}
+.suggest{border:1px solid #e1edff;background:#ffffffa8;color:#55769f;padding:9px 13px;border-radius:99px;font-size:12px;box-shadow:0 4px 13px #5683b20c}
+.chat{display:none;flex:1;min-height:0;overflow:auto;padding:8px 2px 18px;scroll-behavior:smooth}
+.msg{display:flex;margin:13px 0;animation:pop .22s ease both}.msg.user{justify-content:flex-end}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.bubble{max-width:88%;padding:12px 15px;border-radius:19px;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 5px 18px #426b9a0c}
+.assistant .bubble{background:#ffffffdf;border:1px solid #fff;border-bottom-left-radius:7px}
+.user .bubble{color:#fff;background:linear-gradient(135deg,#75b7ff,#3979eb);border:1px solid #ffffff70;border-bottom-right-radius:7px;box-shadow:0 7px 18px #4388f52b}
+.composer-wrap{flex-shrink:0}
+.composer{display:flex;align-items:flex-end;gap:8px;padding:9px 9px 9px 15px;border-radius:25px;background:#ffffffd9;border:1px solid #fff;box-shadow:0 10px 30px #527ca51c,0 0 0 1px #e2edff;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+textarea{flex:1;min-width:0;min-height:43px;max-height:124px;resize:none;border:0;outline:0;background:transparent;color:var(--ink);padding:11px 1px;font-size:14px;line-height:1.5}
+textarea::placeholder{color:#9aabc1}
+.send{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:16px;color:#fff;font-size:21px;font-weight:700;background:linear-gradient(145deg,#7fc0ff,#3978eb);box-shadow:0 5px 13px #4388f54a,inset 0 1px 2px #ffffffa8;transition:transform .16s,filter .16s}
+.send:active,.iconbtn:active,.suggest:active{transform:scale(.93);filter:brightness(1.04)}
+.send:disabled{opacity:.5}
+.foot{text-align:center;color:#9aabc0;font-size:10px;padding:9px 2px 0;line-height:1.5}
+.notice{display:none;margin:0 0 10px;padding:11px 13px;border-radius:15px;background:#fff7e8;border:1px solid #ffe6b8;color:#8a6325;font-size:12px;line-height:1.6}
+@media(min-width:650px){.app{padding-left:24px;padding-right:24px}.hero h1{font-size:29px}.bubble{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="topbar">
+  <div class="logo">L</div>
+  <div><div class="brand">LumiAI</div><div class="tagline">让灵感，自然发生</div></div>
+  <div class="top-actions"><span class="status" id="status">等待连接</span><button class="iconbtn" id="newChat" type="button" title="新对话" aria-label="新对话">＋</button></div>
+ </header>
+ <section class="hero" id="hero">
+  <div class="orb-wrap"><div class="orb"></div></div>
+  <h1>你好，我是 LumiAI</h1>
+  <p>今天有什么新想法？<br>我们可以从任何问题开始。</p>
+  <div class="suggestions">
+   <button class="suggest" type="button" data-prompt="帮我整理一个清晰的学习计划">📘 制定学习计划</button>
+   <button class="suggest" type="button" data-prompt="给我一些有创意的灵感">✨ 获取灵感</button>
+   <button class="suggest" type="button" data-prompt="用简单易懂的方式解释一个复杂概念">💡 解释一个概念</button>
+  </div>
+ </section>
+ <main class="chat" id="chat" aria-live="polite"></main>
+ <div class="composer-wrap">
+  <div class="notice" id="originNotice">当前页面是从手机本地文件直接打开的，Puter AI 不支持这种来源。需要先把页面发布到 HTTPS 网站，再由 App 打开网站，AI 登录与对话才能正常工作。</div>
+  <form class="composer" id="form">
+   <textarea id="input" rows="1" placeholder="发送消息给 LumiAI…" autocomplete="off"></textarea>
+   <button class="send" id="send" type="submit" aria-label="发送">↑</button>
+  </form>
+  <div class="foot">AI 服务由 Puter 提供 · 首次使用需按提示登录授权</div>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const chat=$('chat'),hero=$('hero'),form=$('form'),input=$('input'),send=$('send'),status=$('status');
+let history=[{role:'system',content:'你是 LumiAI，一个友好、诚实、清晰的中文 AI 助手。优先使用简体中文，回答清楚、自然。'}];
+let busy=false;
+if(location.protocol==='file:'){$('originNotice').style.display='block';status.textContent='需 HTTPS';}
+else status.textContent='已打开';
+function showChat(){hero.style.display='none';chat.style.display='block'}
+function addMessage(role,text){showChat();const row=document.createElement('div');row.className='msg '+role;const b=document.createElement('div');b.className='bubble';b.textContent=text;row.appendChild(b);chat.appendChild(row);chat.scrollTop=chat.scrollHeight;return b}
+function errText(err){const e=err?.error&&typeof err.error==='object'?err.error:err;return [e?.code,e?.message||e?.msg].filter(Boolean).join('：')||String(err)}
+function getText(r){if(typeof r==='string')return r;if(typeof r?.message?.content==='string')return r.message.content;if(Array.isArray(r?.message?.content))return r.message.content.map(x=>x.text||'').join('');if(typeof r?.text==='string')return r.text;return JSON.stringify(r)}
+async function sendMessage(text){
+ if(!text||busy)return;
+ if(location.protocol==='file:'){addMessage('assistant','界面可以正常显示，但 AI 暂时不能连接：这个页面目前来自 APK 内的本地文件。需要先发布到 HTTPS 地址，再让 App 加载该地址。');return}
+ if(!window.puter?.ai?.chat){addMessage('assistant','AI 组件还没有加载成功，请检查网络后重试。');return}
+ busy=true;send.disabled=true;input.disabled=true;addMessage('user',text);history.push({role:'user',content:text});
+ const reply=addMessage('assistant','正在思考…');status.textContent='思考中';
+ try{
+  const result=await puter.ai.chat(history,false,{model:'gpt-6-luna'});
+  const answer=getText(result);reply.textContent=answer;history.push({role:'assistant',content:answer});status.textContent='已连接';
+ }catch(err){reply.textContent='暂时连接失败：'+errText(err)+'\n请检查登录授权和网络后重试。';history.pop();status.textContent='连接异常'}
+ finally{busy=false;send.disabled=false;input.disabled=false;input.focus();chat.scrollTop=chat.scrollHeight}
+}
+form.addEventListener('submit',e=>{e.preventDefault();const t=input.value.trim();if(!t)return;input.value='';input.style.height='auto';sendMessage(t)});
+input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,124)+'px'});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>sendMessage(b.dataset.prompt)));
+$('newChat').addEventListener('click',()=>{history=[history[0]];chat.replaceChildren();chat.style.display='none';hero.style.display='flex';status.textContent=location.protocol==='file:'?'需 HTTPS':'已就绪';input.value='';});
+</script>
+</body>
+</html>
